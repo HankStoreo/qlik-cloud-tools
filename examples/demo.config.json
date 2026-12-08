@@ -1,1 +1,9 @@
-{ "timeZone": "UTC", "tenants": { "demo": { "context": "demo" } } }
+{
+  "timeZone": "UTC",
+  "tenants": {
+    "demo": { "context": "demo" },
+    "demo-ok": { "context": "demo-ok" },
+    "demo-warn": { "context": "demo-warn" },
+    "demo-error": { "context": "demo-error" }
+  }
+}

@@ -14,11 +14,16 @@ setup: ## Install dev dependencies (frozen) and the git hooks
 dev: ## No dev server: run a tool, e.g. node tools/schedules.mjs --help
 	@node tools/schedules.mjs --help
 
-demo: ## Run schedules against the invented test tenant: no Qlik account needed
+demo: ## Run each tool against the invented demo tenants: no Qlik account needed
 	QCT_QLIK_BIN=tests/fixtures/fake-qlik.mjs node tools/schedules.mjs --config examples/demo.config.json
+	@for t in demo-ok demo-warn demo-error; do echo; echo "$$ node tools/health.mjs --tenant $$t"; \
+	  QCT_QLIK_BIN=tests/fixtures/fake-qlik.mjs QCT_NOW=2026-03-02T09:00:00Z \
+	  node tools/health.mjs --config examples/demo.config.json --tenant $$t || true; done
 
-media: ## Re-record the README demo video (needs vhs: brew install vhs); review every frame before committing
+media: ## Re-record the README demo videos (needs vhs: brew install vhs); review every frame before committing
 	vhs docs/media/schedules.tape
+	mkdir -p build/media
+	vhs docs/media/health.tape
 
 fmt: ## Format everything the repo owns
 	npx biome check --write .

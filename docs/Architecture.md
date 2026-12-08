@@ -16,4 +16,5 @@ Rules the code keeps:
 - **Credentials stay in qlik-cli.** The config names a qlik-cli context; the context holds the tenant URL and API key. No tool reads a key, so none can log one ([0002](decisions/0002-config.md)).
 - **Every page.** A list is read with `qlik.all()`, which follows each page's next link to the end, so a tool never works from the first page of a list.
 - **Fetch, then pure functions.** Each tool's `fetch…` function is its only I/O; everything after it is a pure function of the fetched data and the time zone.
+- **Status files never half-written.** A tool that writes a file for another program (health's `status.json`) writes a temporary file in the same folder and renames it into place.
 - **Read-only first.** A tool that writes to a tenant will say so in the README table and take a dry run by default.

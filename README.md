@@ -11,12 +11,13 @@ Small tools built on [qlik-cli](https://qlik.dev/toolkits/qlik-cli/). Read-only 
 | Tool | What it answers | Writes to Qlik? |
 | --- | --- | --- |
 | [Schedules](#schedules) | What is my tenant going to reload tonight, and what isn't scheduled at all? | No |
+| [Health](#health) | Did every scheduled task run when it was due, and succeed? One line, and a status file a menu bar can show | No |
 
 More tools follow, one release at a time. See the [changelog](CHANGELOG.md).
 
 ## Quick start
 
-Try it with no Qlik account first. This runs the schedules tool against an invented tenant from the tests:
+Try it with no Qlik account first. This runs each tool against invented tenants from the tests:
 
 ```sh
 git clone https://github.com/HankStoreo/qlik-cloud-tools.git
@@ -61,6 +62,14 @@ Then point it at your own tenant:
 
    `qlik-cloud-tools.config.json` is git-ignored. Environment variables are in [.env.example](.env.example).
 
+### Install with an agent
+
+To have a coding agent (Claude Code, Codex) install it, clone the repo, start the agent in the folder and paste:
+
+> Install and verify this project by following its AGENTS.md. Don't run anything it doesn't tell you to. Tell me if any step fails or needs something from me.
+
+[AGENTS.md](AGENTS.md) lists the steps, the expected result and everything the install touches.
+
 ## Schedules
 
 Every app in the tenant with its reload schedule, next run and last reload, in one table. Read-only: it reads four lists (spaces, apps, tasks, reloads), every page of each, and changes nothing.
@@ -100,6 +109,73 @@ Schedules come from Qlik's Scheduling Tasks API (`/api/scheduling/tasks`), which
 
 **Limits.** Each list is read to its last page, 100 records a call, so a large tenant takes more calls but no app is missed. An app whose last reload is older than the tenant's reload history shows as `unrecorded`. An app with more than one task shows its first task's schedule; `--json` lists them all.
 
+## Health
+
+Did every scheduled task in the tenant run when it was due, and succeed? One finding per task, one line for the tenant, and optionally a status file that a menu bar or monitor can read. Read-only.
+
+<img src="docs/media/health.gif" width="1240" alt="Three runs of node tools/health.mjs against the demo tenants. demo-ok: four tasks ran on time and one is disabled, status ok. demo-warn: Costs missed its slot and was caught up by hand, amber, status warn. demo-error: Margin did not run after Revenue was recovered and Stock has not run since it was due, both red, status error.">
+
+```sh
+node tools/health.mjs                         # default tenant: findings, then one line
+node tools/health.mjs --out ~/.qlik-health    # also write status.json and detail.json there
+node tools/health.mjs --json                  # the detail as JSON
+```
+
+Output, from the demo tenant with a failure in it (`make demo` runs all three demo tenants):
+
+```text
+red    Margin   did not run after Revenue was recovered (Mon 06:00)
+red    Stock    no run since due Mon 06:15
+amber  Costs    missed, caught up by hand Mon 08:40
+info   Rota     task disabled
+ok     Revenue  last run failed (Mon 05:00), recovered by a reload Mon 06:00
+
+demo-error: error · 2 of 5 tasks not current · 1 to check · 1 disabled
+Stale after Mon 2 Mar 13:00 unless checked again. Times UTC.
+```
+
+How each task is judged:
+
+- **On a calendar** (hourly, daily or weekly rules, in the task's own time zone, or the tenant's if it has none): the last slot at or before now must have a run that started no more than a minute early. Until 30 minutes after the slot it is `waiting`; after that it is red, `no run since due`. A run still going after 3 hours is red, `still running`. A task created after its last slot has nothing to miss yet.
+- **After another task:** it is due once the parent's run ends, with the same 30 minutes' grace. If the parent failed, the parent carries the red. If the parent's app was then put right by a reload, the chain never fired, so the child is due from that reload: red if neither it nor its app has run since.
+- **A failed run** is red until a later reload of the same app succeeds; then it reads `recovered`, and later slots still count.
+- **A run started by hand** doesn't keep a missed slot. If the task's newest scheduled run answered the slot, all is well; otherwise it is amber, `missed, caught up by hand`.
+- **Amber** is anything the check can't vouch for: a rule it doesn't read (an interval, a month day), a task started by an event, a parent it can't see or that is disabled, or a task whose app isn't in the apps list. A disabled task is `info`, never red.
+
+The status is `error` for any red, `warn` for amber with no red, and `ok` otherwise. The line counts tasks and never names an app, because an app's name can carry a client's; names are in the detail. Exit status: 0 for ok and warn, 1 for error, 2 for bad options.
+
+### The status file
+
+`--out <dir>` writes two files, each to a temporary file in the same folder renamed over the old one, so a reader never sees half a file. A failed write warns on stderr and doesn't change the exit status.
+
+`status.json` follows the status file contract v1:
+
+```json
+{
+  "schema": 1,
+  "status": "ok",
+  "summary": "4 tasks current · 1 disabled",
+  "last_run": "2026-03-02T09:00:00.000Z",
+  "written_at": "2026-03-02T09:00:00.000Z",
+  "stale_after": "2026-03-02T13:00:00.000Z",
+  "detail": "detail.json"
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `status` | `ok`, `warn` or `error` |
+| `summary` | The one line, with counts only |
+| `last_run` | When Qlik was read (or the read failed) |
+| `stale_after` | The check's own promise. It is the first moment after `last_run` that a finding could change (a slot's grace runs out, a run turns stuck, a chained task falls due), plus 15 minutes for the check to run again, and never more than a day ahead. Past it, a reader should stop trusting the file. |
+| `detail` | `detail.json` beside it: the same fields plus `tasks` and every finding as `{ kind, level, subject, text }`, names included |
+
+**Never a false green.** If qlik-cli fails, the config can't be read, a list's next-page link repeats, or the tenant returns no tasks at all, the check retries once (after `--retry` seconds, default 30) and then writes `error`, "cannot read Qlik", with the reason in the detail. It promises only 30 minutes for a failed read.
+
+Run it on a schedule to keep the file fresh, for example every 20 minutes from cron or launchd, and point your menu bar at `status.json`.
+
+**Limits.** Calendars are read for hourly, daily and weekly rules; any other rule is amber, never guessed. Runs are read only for a task last run by hand (its newest 20). Reloads come from the newest page of the reload history, then one call for each app with a task that isn't on it.
+
 ## Repo map
 
 | Path | What's there |
@@ -114,6 +190,6 @@ Schedules come from Qlik's Scheduling Tasks API (`/api/scheduling/tasks`), which
 
 ## Limitations
 
-- Needs qlik-cli 3 and an API key with read access to the spaces you want to see.
+- Needs qlik-cli 3 and an API key with read access to the spaces you want to see. Health reads tasks and their runs too, so the key needs to see the tasks.
 - Qlik Cloud only; not tested against Qlik Sense client-managed.
 - Times print in English (`Mon 2 Mar 05:00`) whatever your locale.
