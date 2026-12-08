@@ -7,7 +7,6 @@ Install and verify qlik-cloud-tools for the user. Run only the commands below. I
 | Need | Version | Check |
 | --- | --- | --- |
 | Node | 22.12 or later | `node --version` |
-| npm | 10 or later (comes with Node) | `npm --version` |
 | make | any | `make --version` |
 | git | any | `git --version` |
 
@@ -15,11 +14,7 @@ The user supplies: nothing to install and verify. The demo runs on invented data
 
 ## Install
 
-```bash
-make setup
-```
-
-This runs `npm ci --no-audit --no-fund` (dev tools only: the tools themselves have no runtime dependencies) and sets this clone's git hooks folder (`git config core.hooksPath .githooks`).
+Nothing to install: the tools run on Node alone and have no runtime dependencies. Don't run `make setup`: it installs contributor tools (Biome, TypeScript) and sets this clone's git hooks, which an install doesn't need.
 
 ## Verify
 
@@ -39,13 +34,9 @@ The `error` result is the demo working: that tenant has failures in it on purpos
 
 ## Scope
 
-This install changes: `node_modules/` and `.git/config` (the hooks path) inside this folder, and npm's download cache (`~/.npm`). Nothing else outside this folder.
+Install and verify change nothing, inside or outside this folder, and make no network calls: the demo reads invented tenants from `tests/fixtures/`.
 Credentials: none are used. A real tenant's API key stays in qlik-cli's own config; these tools never read, print or store it.
 
 ## Uninstall
 
-```bash
-rm -rf node_modules && git config --unset core.hooksPath
-```
-
-Or delete the folder. npm's cache is shared with other projects; clear it only if the user asks (`npm cache clean --force`).
+Delete the folder.
