@@ -1,6 +1,6 @@
 {
   "name": "qlik-cloud-tools",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Small read-first command-line tools for running a Qlik Cloud tenant, built on qlik-cli. No runtime dependencies.",
   "license": "MIT",
@@ -11,7 +11,8 @@
   "packageManager": "npm@11.17.0",
   "scripts": {
     "test": "node --test \"tests/**/*.test.mjs\"",
-    "schedules": "node tools/schedules.mjs"
+    "schedules": "node tools/schedules.mjs",
+    "health": "node tools/health.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

@@ -1,0 +1,239 @@
+{
+  "items": [
+    {
+      "name": "Revenue",
+      "spaceId": "sp-fin",
+      "resourceType": "app",
+      "resourceAttributes": {
+        "id": "app-rev"
+      }
+    },
+    {
+      "name": "Margin",
+      "spaceId": "sp-fin",
+      "resourceType": "app",
+      "resourceAttributes": {
+        "id": "app-mar"
+      }
+    },
+    {
+      "name": "Stock",
+      "spaceId": "sp-ops",
+      "resourceType": "app",
+      "resourceAttributes": {
+        "id": "app-stk"
+      }
+    },
+    {
+      "name": "Costs",
+      "spaceId": "sp-fin",
+      "resourceType": "app",
+      "resourceAttributes": {
+        "id": "app-cst"
+      }
+    },
+    {
+      "name": "Rota",
+      "spaceId": "sp-ops",
+      "resourceType": "app",
+      "resourceAttributes": {
+        "id": "app-rot"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t-rev",
+      "name": "Revenue nightly",
+      "resourceId": "app-rev",
+      "enabled": true,
+      "start": {
+        "schedule": {
+          "recurrence": "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=5;BYMINUTE=0",
+          "timezone": "UTC"
+        }
+      },
+      "metadata": {
+        "createdAt": "2026-01-05T09:00:00Z",
+        "orchestration": {
+          "lastRun": {
+            "id": "r-2026-03-02T05:00:02Z",
+            "startedAt": "2026-03-02T05:00:02Z",
+            "endedAt": "2026-03-02T05:00:40Z",
+            "status": "FAILED",
+            "triggeredBy": "scheduler",
+            "workerType": "reloads"
+          }
+        }
+      }
+    },
+    {
+      "id": "t-mar",
+      "name": "Margin after Revenue",
+      "resourceId": "app-mar",
+      "enabled": true,
+      "events": [
+        {
+          "correlation": [
+            {
+              "contextAttributeName": "id",
+              "contextAttributeValue": "t-rev"
+            },
+            {
+              "contextAttributeName": "status",
+              "contextAttributeValue": "succeeded"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "createdAt": "2026-01-05T09:00:00Z",
+        "topology": {
+          "isChild": true
+        },
+        "orchestration": {
+          "lastRun": {
+            "id": "r-2026-02-27T05:01:14Z",
+            "startedAt": "2026-02-27T05:01:14Z",
+            "endedAt": "2026-02-27T05:02:40Z",
+            "status": "SUCCEEDED",
+            "triggeredBy": "Revenue nightly",
+            "workerType": "reloads"
+          }
+        }
+      }
+    },
+    {
+      "id": "t-stk",
+      "name": "Stock three times a day",
+      "resourceId": "app-stk",
+      "enabled": true,
+      "start": {
+        "schedule": {
+          "recurrence": "RRULE:FREQ=DAILY;BYHOUR=6,12,18;BYMINUTE=15",
+          "timezone": "UTC"
+        }
+      },
+      "metadata": {
+        "createdAt": "2026-01-05T09:00:00Z",
+        "orchestration": {
+          "lastRun": {
+            "id": "r-2026-03-01T18:15:03Z",
+            "startedAt": "2026-03-01T18:15:03Z",
+            "endedAt": "2026-03-01T18:16:20Z",
+            "status": "SUCCEEDED",
+            "triggeredBy": "scheduler",
+            "workerType": "reloads"
+          }
+        }
+      }
+    },
+    {
+      "id": "t-cst",
+      "name": "Costs morning",
+      "resourceId": "app-cst",
+      "enabled": true,
+      "start": {
+        "schedule": {
+          "recurrence": "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=7;BYMINUTE=30",
+          "timezone": "Europe/London"
+        }
+      },
+      "metadata": {
+        "createdAt": "2026-01-05T09:00:00Z",
+        "orchestration": {
+          "lastRun": {
+            "id": "r-2026-03-02T08:40:00Z",
+            "startedAt": "2026-03-02T08:40:00Z",
+            "endedAt": "2026-03-02T08:41:00Z",
+            "status": "SUCCEEDED",
+            "triggeredBy": "manual",
+            "workerType": "reloads"
+          }
+        }
+      }
+    },
+    {
+      "id": "t-rot",
+      "name": "Rota Saturday",
+      "resourceId": "app-rot",
+      "enabled": false,
+      "start": {
+        "schedule": {
+          "recurrence": "RRULE:FREQ=WEEKLY;BYDAY=SA;BYHOUR=9;BYMINUTE=30",
+          "timezone": "UTC"
+        }
+      },
+      "metadata": {
+        "createdAt": "2026-01-05T09:00:00Z",
+        "orchestration": {
+          "lastRun": {
+            "id": "r-2026-02-21T09:30:01Z",
+            "startedAt": "2026-02-21T09:30:01Z",
+            "endedAt": "2026-02-21T09:31:00Z",
+            "status": "SUCCEEDED",
+            "triggeredBy": "scheduler",
+            "workerType": "reloads"
+          }
+        }
+      }
+    }
+  ],
+  "reloads": [
+    {
+      "id": "rl-app-cst-2026-03-02T08:40:01Z",
+      "appId": "app-cst",
+      "startTime": "2026-03-02T08:40:01Z",
+      "status": "SUCCEEDED",
+      "type": "choreographer"
+    },
+    {
+      "id": "rl-app-rev-2026-03-02T06:00:00Z",
+      "appId": "app-rev",
+      "startTime": "2026-03-02T06:00:00Z",
+      "status": "SUCCEEDED",
+      "type": "hub"
+    },
+    {
+      "id": "rl-app-rev-2026-03-02T05:00:03Z",
+      "appId": "app-rev",
+      "startTime": "2026-03-02T05:00:03Z",
+      "status": "FAILED",
+      "type": "choreographer"
+    },
+    {
+      "id": "rl-app-stk-2026-03-01T18:15:04Z",
+      "appId": "app-stk",
+      "startTime": "2026-03-01T18:15:04Z",
+      "status": "SUCCEEDED",
+      "type": "choreographer"
+    },
+    {
+      "id": "rl-app-mar-2026-02-27T05:01:15Z",
+      "appId": "app-mar",
+      "startTime": "2026-02-27T05:01:15Z",
+      "status": "SUCCEEDED",
+      "type": "choreographer"
+    }
+  ],
+  "runs": {
+    "t-cst": [
+      {
+        "id": "r-2026-03-02T08:40:00Z",
+        "startedAt": "2026-03-02T08:40:00Z",
+        "endedAt": "2026-03-02T08:41:00Z",
+        "status": "SUCCEEDED",
+        "triggeredBy": "manual",
+        "workerType": "reloads"
+      },
+      {
+        "id": "r-2026-02-27T07:30:03Z",
+        "startedAt": "2026-02-27T07:30:03Z",
+        "endedAt": "2026-02-27T07:31:00Z",
+        "status": "SUCCEEDED",
+        "triggeredBy": "scheduler",
+        "workerType": "reloads"
+      }
+    ]
+  }
+}

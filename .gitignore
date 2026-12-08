@@ -31,3 +31,6 @@ local/
 *.qvd
 *.xlsx
 *.parquet
+
+# Article-only media (mp4s): rebuilt by make media, never committed
+build/

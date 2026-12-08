@@ -56,9 +56,10 @@ export function createQlik({ context, bin = 'qlik', exec = defaultExec }) {
    * The next link carries the cursor in whatever form the API uses (`next=`, `page=`), so it's sent back as given.
    * @param {string} path The API path after `/api/`, e.g. `v1/spaces`.
    * @param {Record<string, string>} [query]
+   * @param {{ pages?: number }} [opts] Stop after this many pages, for a look-up that needs only the newest records.
    * @returns {any[]}
    */
-  const all = (path, query = {}) => {
+  const all = (path, query = {}, { pages = Number.POSITIVE_INFINITY } = {}) => {
     const out = []
     const seen = new Set()
     let page = { path, query }
@@ -66,7 +67,7 @@ export function createQlik({ context, bin = 'qlik', exec = defaultExec }) {
       const x = /** @type {any} */ (json('raw', 'get', page.path, '--raw', ...queryArgs(page.query)))
       out.push(...(Array.isArray(x) ? x : Array.isArray(x?.data) ? x.data : []))
       const href = x?.links?.next?.href
-      if (typeof href !== 'string' || !href) return out
+      if (typeof href !== 'string' || !href || seen.size + 1 >= pages) return out
       if (seen.has(href))
         throw new Error(`qlik raw get ${path}: the next-page link repeats after ${seen.size + 1} pages`)
       seen.add(href)

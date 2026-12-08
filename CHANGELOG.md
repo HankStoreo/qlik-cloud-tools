@@ -2,6 +2,14 @@
 
 Each release is an annotated git tag (`vX.Y.Z`). Until v1.0.0, a minor version can change a tool's options or its `--json` fields; each such change is listed here. From v1.0.0, breaking changes bump the major version.
 
+## v0.2.0 · health
+
+- **Health** (`tools/health.mjs`): did every scheduled task run when it was due, and succeed? One finding per task (red, amber, info, ok), one line for the tenant, and `ok`, `warn` or `error`. Read-only. Calendar tasks are checked against their last slot in their own time zone; chained tasks after their parent, including a parent put right by a reload; a run started by hand doesn't keep a missed slot; a failed run reads recovered once a later reload of its app succeeds.
+- **Health** `--out <dir>` writes `status.json` (status file contract v1: `schema`, `status`, `summary`, `last_run`, `written_at`, `stale_after`, `detail`) and `detail.json`, each renamed into place. `stale_after` comes from the task schedules plus a grace period. A read that fails is `error`, never `ok`.
+- **Core:** `qlik.all(path, query, { pages })` can stop after a number of pages, for look-ups that need only the newest records.
+- `make demo` also runs health against three invented tenants (ok, warn, error); `make media` records its video.
+- `AGENTS.md`: install and verify instructions for a coding agent ([decision 0004](docs/decisions/0004-agents-md.md), replacing 0003).
+
 ## v0.1.1 · schedules fix
 
 - **Schedules** reads tasks from Qlik's Scheduling Tasks API (`/api/scheduling/tasks`), which superseded `/api/v1/tasks`. Same records, same `--json` rows.
