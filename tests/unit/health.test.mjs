@@ -149,6 +149,23 @@ describe('checkTask', () => {
     )
     assert.equal(level(child(), '2026-10-26T09:00:00Z'), 'amber', 'parent not visible')
   })
+  it('a chained task that waits for any outcome is due after any finished run, never waiting for ever', () => {
+    const parent = task({ id: 'p', lastRun: { ...run('2026-10-26T07:00:00Z'), endedAt: '2026-10-26T07:10:00Z' } })
+    const child = task({
+      id: 'c',
+      recurrence: null,
+      parentId: 'p',
+      parentStatus: 'any',
+      lastRun: run('2026-10-23T06:10:05Z'),
+    })
+    const late = checkTask(child, ctx('2026-10-26T09:00:00Z', { parent, parentApp: 'Revenue' }))
+    assert.equal(late.level, 'red')
+    assert.match(late.text, /did not run after Revenue/)
+    const failed = { ...parent, lastRun: { ...parent.lastRun, status: 'FAILED' } }
+    assert.equal(level(child, '2026-10-26T09:00:00Z', { parent: failed }), 'red', 'a failed parent fires it too')
+    const kept = task({ ...child, lastRun: run('2026-10-26T07:10:05Z') })
+    assert.equal(level(kept, '2026-10-26T09:00:00Z', { parent }), 'ok')
+  })
   it('a disabled task is information; an unreadable schedule or an event start is amber', () => {
     const now = '2026-10-26T09:00:00Z'
     assert.equal(level(task({ enabled: false, lastRun: run('2026-10-01T06:00:00Z', 'FAILED') }), now), 'info')

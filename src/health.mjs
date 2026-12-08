@@ -263,8 +263,9 @@ function keptSchedule(task, subject, ctx) {
         ? finding('ok', subject, `waiting for ${name} (running)`)
         : finding('amber', subject, `runs after ${name}, which has not finished a run`)
     }
+    // The status the chain waits for: succeeded, failed, or any, which fires on whatever the parent's run ended with.
     const awaited = (task.parentStatus || 'succeeded').toUpperCase()
-    if (p.status !== awaited) {
+    if (awaited !== 'ANY' && p.status !== awaited) {
       // A parent that failed and was then put right by a reload of its app reads recovered, but the chain never fired,
       // so this task's app hasn't reloaded. It is due from the recovery: kept by its own run or a reload of its own app
       // since then, red once the grace passes. Otherwise the parent's own red carries it.
