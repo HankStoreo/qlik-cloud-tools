@@ -476,6 +476,19 @@ export async function check({ read, clock = Date.now, retryMs = 30e3 }) {
   }
 }
 
+/**
+ * The same files stamped at `real`, for a check judged on a fixed clock (`QCT_NOW`, the demo): `last_run` and
+ * `written_at` become `real`, and `stale_after` keeps the promised interval after it. A reader on the real clock then
+ * judges the file by its status, not by the age of the fixed clock.
+ * @param {{ status: any, detail: any }} files
+ * @param {number} real
+ */
+export function restamp({ status, detail }, real) {
+  const promise = Date.parse(status.stale_after) - Date.parse(status.last_run)
+  const head = { last_run: iso(real), written_at: iso(real), stale_after: iso(real + promise) }
+  return { status: { ...status, ...head }, detail: { ...detail, ...head } }
+}
+
 /** @param {number} lastRun @param {number} writtenAt @param {number} stale */
 const times = (lastRun, writtenAt, stale) => ({ lastRun, writtenAt, staleAfter: stale })
 

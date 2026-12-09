@@ -26,17 +26,31 @@ describe('tools/health.mjs against a fake qlik-cli', () => {
     const r = run(['--tenant', 'demo-ok', '--out', out])
     assert.equal(r.status, 0)
     assert.match(r.stdout, /demo-ok: ok · 4 tasks current · 1 disabled/)
-    assert.deepEqual(read(out, 'status.json'), {
-      schema: 1,
-      status: 'ok',
-      summary: '4 tasks current · 1 disabled',
-      last_run: '2026-03-02T09:00:00.000Z',
-      written_at: '2026-03-02T09:00:00.000Z',
-      stale_after: '2026-03-02T13:00:00.000Z',
-      detail: 'detail.json',
-    })
+    const { last_run, written_at, stale_after, ...rest } = read(out, 'status.json')
+    assert.deepEqual(rest, { schema: 1, status: 'ok', summary: '4 tasks current · 1 disabled', detail: 'detail.json' })
+    assert.ok(last_run && written_at && stale_after)
     assert.equal(read(out, 'detail.json').findings.length, 5)
     assert.deepEqual(readdirSync(out).sort(), ['detail.json', 'status.json'])
+  })
+  it('with QCT_NOW, judges on that clock but stamps the files on the real clock, keeping the interval', () => {
+    for (const [tenant, hours] of [
+      ['demo-ok', 4],
+      ['demo-error', 4],
+    ]) {
+      const out = join(dir, `real-${tenant}`)
+      const before = Date.now()
+      const r = run(['--tenant', tenant, '--out', out])
+      const after = Date.now()
+      // The report on screen stays on the demo clock, so the demo prints the same every time.
+      assert.match(r.stdout, /Stale after Mon 2 Mar 13:00 unless checked again/)
+      for (const file of ['status.json', 'detail.json']) {
+        const f = read(out, file)
+        for (const t of [f.last_run, f.written_at]) {
+          assert.ok(Date.parse(t) >= before - 1000 && Date.parse(t) <= after + 1000, `${file} ${t} is real time`)
+        }
+        assert.equal(Date.parse(f.stale_after) - Date.parse(f.last_run), hours * 3600e3, `${file} keeps the interval`)
+      }
+    }
   })
   it('warn: a missed slot caught up by hand', () => {
     const r = run(['--tenant', 'demo-warn'])
@@ -61,6 +75,12 @@ describe('tools/health.mjs against a fake qlik-cli', () => {
     const status = read(out, 'status.json')
     assert.equal(status.status, 'error')
     assert.equal(status.summary, 'cannot read Qlik')
+    assert.equal(
+      Date.parse(status.stale_after) - Date.parse(status.last_run),
+      30 * 60e3,
+      'a failed read promises 30 min',
+    )
+    assert.ok(Math.abs(Date.parse(status.written_at) - Date.now()) < 10e3, 'stamped on the real clock')
     assert.match(read(out, 'detail.json').findings[0].text, /context broken has no API key/)
   })
   it('a read cut short on the second page of tasks is error', () => {

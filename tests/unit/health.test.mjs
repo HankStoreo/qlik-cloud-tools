@@ -14,6 +14,7 @@ import {
   lastDue,
   MAX_PROMISE,
   nextDue,
+  restamp,
   rruleSpec,
   STALE_GRACE,
   staleAfter,
@@ -367,6 +368,23 @@ describe('the status file (contract v1)', () => {
     })
     assert.equal(detail.tasks, 1)
     assert.deepEqual(detail.findings, findings)
+  })
+  it('restamp moves the times to the real clock and keeps the promised interval', () => {
+    const findings = [{ kind: 'task', level: 'red', subject: 'Alpha', text: 'no run since due Mon 07:00' }]
+    const judged = T('2026-03-02T09:00:00Z')
+    const files = statusFiles(
+      { findings, tasks: 1 },
+      { lastRun: judged, writtenAt: judged, staleAfter: T('2026-03-02T13:00:00Z') },
+    )
+    const { status, detail } = restamp(files, T('2026-12-09T10:00:05Z'))
+    for (const f of [status, detail]) {
+      assert.equal(f.last_run, '2026-12-09T10:00:05.000Z')
+      assert.equal(f.written_at, '2026-12-09T10:00:05.000Z')
+      assert.equal(f.stale_after, '2026-12-09T14:00:05.000Z')
+      assert.equal(f.status, 'error')
+    }
+    assert.deepEqual(detail.findings, findings)
+    assert.equal(files.status.last_run, '2026-03-02T09:00:00.000Z', 'the files it was given are unchanged')
   })
   it('is renamed into place beside detail.json, and a failed write warns and never throws', () => {
     const dir = join(mkdtempSync(join(tmpdir(), 'qct-health-')), 'out')

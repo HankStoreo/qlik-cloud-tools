@@ -135,6 +135,13 @@ demo-error: error · 2 of 5 tasks not current · 1 to check · 1 disabled
 Stale after Mon 2 Mar 13:00 unless checked again. Times UTC.
 ```
 
+The demo tenants' runs are dated Monday 2 March 2026, so the demo judges them at a fixed time, 09:00 UTC that day (`QCT_NOW=2026-03-02T09:00:00Z`, which `make demo` sets), and prints its report in that time. With `--out`, the files are still stamped on the real clock (see [the status file](#the-status-file)), so a menu bar pointed at them shows `demo-ok` green and `demo-error` red for its failed tasks, not a report months old:
+
+```sh
+QCT_QLIK_BIN=tests/fixtures/fake-qlik.mjs QCT_NOW=2026-03-02T09:00:00Z \
+  node tools/health.mjs --config examples/demo.config.json --tenant demo-ok --out /tmp/qlik-health-demo
+```
+
 How each task is judged:
 
 - **On a calendar** (hourly, daily or weekly rules, in the task's own time zone, or the tenant's if it has none): the last slot at or before now must have a run that started no more than a minute early. Until 30 minutes after the slot it is `waiting`; after that it is red, `no run since due`. A run still going after 3 hours is red, `still running`. A task created after its last slot has nothing to miss yet.
@@ -168,8 +175,11 @@ The status is `error` for any red, `warn` for amber with no red, and `ok` otherw
 | `status` | `ok`, `warn` or `error` |
 | `summary` | The one line, with counts only |
 | `last_run` | When Qlik was read (or the read failed) |
+| `written_at` | When the file was written |
 | `stale_after` | The check's own promise. It is the first moment after `last_run` that a finding could change (a slot's grace runs out, a run turns stuck, a chained task falls due), plus 15 minutes for the check to run again, and never more than a day ahead. Past it, a reader should stop trusting the file. |
 | `detail` | `detail.json` beside it: the same fields plus `tasks` and every finding as `{ kind, level, subject, text }`, names included |
+
+The times are always the real clock. With `QCT_NOW` set (the demo and the tests), the check judges the tasks as if it were that time, then stamps both files at the real time of the read: `last_run` and `written_at` are now, and `stale_after` is now plus the same interval the check promised on its fixed clock. The report printed to the terminal, and `--json`, stay in the fixed clock's time.
 
 **Never a false green.** If qlik-cli fails, the config can't be read, a list's next-page link repeats, or the tenant returns no tasks at all, the check retries once (after `--retry` seconds, default 30) and then writes `error`, "cannot read Qlik", with the reason in the detail. It promises only 30 minutes for a failed read.
 
