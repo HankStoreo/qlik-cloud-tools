@@ -1,0 +1,10 @@
+{
+  "new": [
+    {
+      "table": "Returns",
+      "fields": ["OrderID", "ReturnDate", "Reason", "Amount"],
+      "joins": ["OrderID"]
+    }
+  ],
+  "extend": [{ "table": "Customers", "fields": ["Segment"] }]
+}

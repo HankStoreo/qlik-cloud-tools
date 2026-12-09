@@ -17,4 +17,5 @@ Rules the code keeps:
 - **Every page.** A list is read with `qlik.all()`, which follows each page's next link to the end, so a tool never works from the first page of a list.
 - **Fetch, then pure functions.** Each tool's `fetch…` function is its only I/O; everything after it is a pure function of the fetched data and the time zone.
 - **Status files never half-written.** A tool that writes a file for another program (health's `status.json`) writes a temporary file in the same folder and renames it into place.
+- **No Engine session yet.** Tools read REST endpoints through qlik-cli. The model check reads an app's data model metadata rather than opening the app, so it needs no key of its own ([0005](decisions/0005-model-from-metadata.md)).
 - **Read-only first.** A tool that writes to a tenant will say so in the README table and take a dry run by default.

@@ -30,7 +30,14 @@ demo-warn: warn · 3 tasks current · 1 to check · 1 disabled
 demo-error: error · 2 of 5 tasks not current · 1 to check · 1 disabled
 ```
 
-The `error` result is the demo working: that tenant has failures in it on purpose.
+then two model checks ending with these lines:
+
+```text
+demo: error · 6 apps · 2 with problems · 1 not read · 1 with no model
+Revenue: error · 5 tables · 5 joins · 1 synthetic key · 1 unintended join
+```
+
+The `error` results are the demo working: those tenants and models have problems in them on purpose.
 
 ## Scope
 
