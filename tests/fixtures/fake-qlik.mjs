@@ -2,7 +2,7 @@
 // Stands in for qlik-cli in tests: answers `qlik raw get <path> --raw` offline, from invented data: tenants/<context>.json
 // if there is one, else tenant.json. It pages like a tenant past its page limit: at most PAGE_MAX records per page
 // whatever limit is asked for, with a next link in the form each API uses (an opaque `next` cursor, or `page` for the
-// Scheduling Tasks API). Contexts that fail on purpose: broken (no key), truncated (the second page of tasks fails).
+// Scheduling Tasks API). An app's data model metadata is one object, not a list. Contexts that fail on purpose: broken (no key), truncated (the second page of tasks fails).
 import { existsSync, readFileSync } from 'node:fs'
 
 const PAGE_MAX = 2
@@ -32,6 +32,17 @@ for (let i = 0; i < rest.length; i++) {
   const field = rest[++i].replace(/^"(.*)"$/s, '$1').replaceAll('""', '"')
   const at = field.indexOf('=')
   query[field.slice(0, at)] = field.slice(at + 1)
+}
+
+const metadataOf = /^v1\/apps\/([^/]+)\/data\/metadata$/.exec(path ?? '')
+if (cmd === 'raw' && verb === 'get' && metadataOf) {
+  const meta = data.metadata?.[decodeURIComponent(metadataOf[1])]
+  if (!meta) {
+    console.error('Error: 404 - Not Found (empty response)')
+    process.exit(1)
+  }
+  console.log(JSON.stringify(meta))
+  process.exit(0)
 }
 
 const lists = /** @type {Record<string, { records: any[], style: 'cursor' | 'page' }>} */ ({

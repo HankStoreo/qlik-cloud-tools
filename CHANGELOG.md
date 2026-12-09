@@ -2,6 +2,13 @@
 
 Each release is an annotated git tag (`vX.Y.Z`). Until v1.0.0, a minor version can change a tool's options or its `--json` fields; each such change is listed here. From v1.0.0, breaking changes bump the major version.
 
+## v0.3.0 · model check
+
+- **Model check** (`tools/model.mjs`): how an app's tables join. Lists every shared field and flags synthetic keys (tables sharing more than one field), circular references (tables joined two ways, with any table Qlik made loosely coupled) and tables that join nothing. Read-only. One app by ID or name (`--app`, repeatable) or every app in the tenant (`--all`); an app that can't be read is reported and the rest still run.
+- **Model check** `--key-pattern <regex>` flags any shared field not named like a key; `--design <file>` checks proposed tables, and fields added to existing ones, against the model before anyone builds them, so a new field that meets an existing name is caught. `--save-model` and `--model` check a model offline.
+- The model comes from the app's data model metadata (`/api/v1/apps/{id}/data/metadata`) through qlik-cli, not an Engine session, so API keys still never pass through the tools ([decision 0005](docs/decisions/0005-model-from-metadata.md)).
+- `make demo` also runs the model check against the invented demo tenant, and a design against one of its apps; `make media` records its video.
+
 ## v0.2.0 · health
 
 - **Health** (`tools/health.mjs`): did every scheduled task run when it was due, and succeed? One finding per task (red, amber, info, ok), one line for the tenant, and `ok`, `warn` or `error`. Read-only. Calendar tasks are checked against their last slot in their own time zone; chained tasks after their parent, including a parent put right by a reload; a run started by hand doesn't keep a missed slot; a failed run reads recovered once a later reload of its app succeeds.

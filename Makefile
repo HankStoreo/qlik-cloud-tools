@@ -19,11 +19,17 @@ demo: ## Run each tool against the invented demo tenants: no Qlik account needed
 	@for t in demo-ok demo-warn demo-error; do echo; echo "$$ node tools/health.mjs --tenant $$t"; \
 	  QCT_QLIK_BIN=tests/fixtures/fake-qlik.mjs QCT_NOW=2026-03-02T09:00:00Z \
 	  node tools/health.mjs --config examples/demo.config.json --tenant $$t || true; done
+	@echo; echo "$$ node tools/model.mjs --tenant demo --all"
+	@QCT_QLIK_BIN=tests/fixtures/fake-qlik.mjs node tools/model.mjs --config examples/demo.config.json --tenant demo --all || true
+	@echo; echo "$$ node tools/model.mjs --tenant demo --app Revenue --design examples/revenue-design.json"
+	@QCT_QLIK_BIN=tests/fixtures/fake-qlik.mjs node tools/model.mjs --config examples/demo.config.json --tenant demo \
+	  --app Revenue --design examples/revenue-design.json || true
 
 media: ## Re-record the README demo videos (needs vhs: brew install vhs); review every frame before committing
 	vhs docs/media/schedules.tape
 	mkdir -p build/media
 	vhs docs/media/health.tape
+	vhs docs/media/model.tape
 
 fmt: ## Format everything the repo owns
 	npx biome check --write .

@@ -12,6 +12,7 @@ Small tools built on [qlik-cli](https://qlik.dev/toolkits/qlik-cli/). Read-only 
 | --- | --- | --- |
 | [Schedules](#schedules) | What is my tenant going to reload tonight, and what isn't scheduled at all? | No |
 | [Health](#health) | Did every scheduled task run when it was due, and succeed? One line, and a status file a menu bar can show | No |
+| [Model check](#model-check) | Do an app's tables join only where they should? Synthetic keys, circular references and joins nobody meant | No |
 
 More tools follow, one release at a time. See the [changelog](CHANGELOG.md).
 
@@ -176,6 +177,61 @@ Run it on a schedule to keep the file fresh, for example every 20 minutes from c
 
 **Limits.** Calendars are read for hourly, daily and weekly rules; any other rule is amber, never guessed. Runs are read only for a task last run by hand (its newest 20). Reloads come from the newest page of the reload history, then one call for each app with a task that isn't on it.
 
+## Model check
+
+How do an app's tables join? In Qlik, every field name two tables share is a join, so a field that happens to have the same name in two tables joins them whether you meant it or not. The model check lists every shared name and flags what goes wrong with them, for one app or every app in a tenant. Read-only.
+
+<img src="docs/media/model.gif" width="1240" alt="node tools/model.mjs --all against the demo tenant: Margin has a synthetic key, Stock a circular reference, Sandbox can't be read, Orphan has a table that joins nothing, Rota has no data model and Revenue is clean. Then a design that adds a Returns table to Revenue: its Amount field joins Sales by accident and makes a synthetic key.">
+
+```sh
+node tools/model.mjs --app Sales                          # one app, by ID or exact name
+node tools/model.mjs --all                                # every app in the tenant
+node tools/model.mjs --all --key-pattern 'ID$'            # also flag shared fields not named like a key
+node tools/model.mjs --app Sales --design returns.json    # check new tables before anyone builds them
+node tools/model.mjs --app Sales --save-model sales.json  # keep the model, then check it offline with --model
+```
+
+Output, from the demo tenant (`make demo` runs it):
+
+```text
+error  Margin   Synthetic key: Sales and Budget share Month and Region. Keep one join and rename or drop the rest.
+error  Sandbox  cannot read its data model: 404 - Not Found (empty response)
+error  Stock    Circular reference: Region joins Warehouses and Suppliers, already joined another way. Qlik made Suppliers loosely coupled.
+info   Orphan   Notes joins nothing.
+info   Rota     no data model: the app has not been reloaded, or Qlik keeps no model for it
+ok     Revenue  4 tables · 3 joins, no problems
+
+demo: error · 6 apps · 2 with problems · 1 not read · 1 with no model
+```
+
+What it finds:
+
+- **Synthetic keys:** two or more tables sharing more than one field. Qlik builds a hidden key table out of the combination, which is rarely what anyone meant. Each set of shared fields is one finding, naming every table that holds them all.
+- **Circular references:** tables joined two ways, so Qlik has to cut one join (it makes a table "loosely coupled") and selections stop behaving. The check treats each synthetic key as one join, as Qlik does, and names the field that closes the loop.
+- **Joins nobody meant:** with `--key-pattern`, any shared field whose name doesn't match it, e.g. `Region` shared by two tables when your keys end in `ID`. With a design, any new field that meets an existing name the design doesn't declare.
+- **Tables that join nothing** are `info`: often a settings or notes table loaded on purpose.
+
+**Check a design before you build it.** A design file lists the tables a change would add, and fields it would add to existing tables, each with the shared fields it means to join on:
+
+```json
+{
+  "new": [{ "table": "Returns", "fields": ["OrderID", "ReturnDate", "Reason", "Amount"], "joins": ["OrderID"] }],
+  "extend": [{ "table": "Customers", "fields": ["Segment"] }]
+}
+```
+
+```text
+$ node tools/model.mjs --app Revenue --design examples/revenue-design.json
+error  Revenue  Returns.Amount joins Sales, and the design does not declare that join. Rename the field, or add it to "joins".
+error  Revenue  Synthetic key: Sales and Returns share Amount and OrderID. Keep one join and rename or drop the rest.
+
+Revenue: error · 5 tables · 5 joins · 1 synthetic key · 1 unintended join
+```
+
+With a design, a problem that runs through a field the design adds is `error`; one already in the model is `warn`, so the design isn't blamed for it. Without one, every synthetic key, circular reference and unintended join is `error`. A new table can also name its own `key` field, which counts as declared, and a design can carry `keyPattern` in place of `--key-pattern`.
+
+The model comes from the app's data model metadata (`/api/v1/apps/{id}/data/metadata`), read through qlik-cli, so it is the model as of the app's last reload. With several apps, the last line counts and never names one. `--json` prints each app's status, joins and findings (`{ kind, level, tables, fields, text }`). Exit status: 0 when no app has an error, 1 when one does (including an app that can't be read), 2 for bad options.
+
 ## Repo map
 
 | Path | What's there |
@@ -190,6 +246,7 @@ Run it on a schedule to keep the file fresh, for example every 20 minutes from c
 
 ## Limitations
 
-- Needs qlik-cli 3 and an API key with read access to the spaces you want to see. Health reads tasks and their runs too, so the key needs to see the tasks.
+- Needs qlik-cli 3 and an API key with read access to the spaces you want to see. Health reads tasks and their runs too, so the key needs to see the tasks. The model check needs to read each app's data model metadata.
 - Qlik Cloud only; not tested against Qlik Sense client-managed.
+- The model check reads the model saved at the last reload; it doesn't open the app, so a reload that is still running isn't seen. It reads no field values, so it can't say whether a join's values actually match.
 - Times print in English (`Mon 2 Mar 05:00`) whatever your locale.

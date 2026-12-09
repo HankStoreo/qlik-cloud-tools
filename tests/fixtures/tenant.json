@@ -1,31 +1,65 @@
 {
   "spaces": [
-    { "id": "sp-fin", "name": "Finance", "type": "shared" },
-    { "id": "sp-ops", "name": "Operations", "type": "managed" }
+    {
+      "id": "sp-fin",
+      "name": "Finance",
+      "type": "shared"
+    },
+    {
+      "id": "sp-ops",
+      "name": "Operations",
+      "type": "managed"
+    }
   ],
   "items": [
     {
       "name": "Revenue",
       "spaceId": "sp-fin",
-      "resourceAttributes": { "id": "app-rev", "lastReloadTime": "2026-03-02T05:01:10Z" }
+      "resourceAttributes": {
+        "id": "app-rev",
+        "lastReloadTime": "2026-03-02T05:01:10Z"
+      }
     },
     {
       "name": "Margin",
       "spaceId": "sp-fin",
-      "resourceAttributes": { "id": "app-mar", "lastReloadTime": "2026-03-02T05:09:00Z" }
+      "resourceAttributes": {
+        "id": "app-mar",
+        "lastReloadTime": "2026-03-02T05:09:00Z"
+      }
     },
     {
       "name": "Stock",
       "spaceId": "sp-ops",
-      "resourceAttributes": { "id": "app-stk", "lastReloadTime": "2026-03-01T22:00:00Z" }
+      "resourceAttributes": {
+        "id": "app-stk",
+        "lastReloadTime": "2026-03-01T22:00:00Z"
+      }
     },
     {
       "name": "Rota",
       "spaceId": "sp-ops",
-      "resourceAttributes": { "id": "app-rot", "lastReloadTime": "2026-02-27T14:30:00Z" }
+      "resourceAttributes": {
+        "id": "app-rot",
+        "lastReloadTime": "2026-02-27T14:30:00Z"
+      }
     },
-    { "name": "Sandbox", "spaceId": "", "resourceAttributes": { "id": "app-sbx", "lastReloadTime": null } },
-    { "name": "Orphan", "spaceId": "sp-gone", "resourceAttributes": { "id": "app-orp", "lastReloadTime": null } }
+    {
+      "name": "Sandbox",
+      "spaceId": "",
+      "resourceAttributes": {
+        "id": "app-sbx",
+        "lastReloadTime": null
+      }
+    },
+    {
+      "name": "Orphan",
+      "spaceId": "sp-gone",
+      "resourceAttributes": {
+        "id": "app-orp",
+        "lastReloadTime": null
+      }
+    }
   ],
   "tasks": [
     {
@@ -34,12 +68,17 @@
       "resourceId": "app-rev",
       "enabled": true,
       "start": {
-        "schedule": { "recurrence": "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=5;BYMINUTE=0", "timezone": "UTC" }
+        "schedule": {
+          "recurrence": "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=5;BYMINUTE=0",
+          "timezone": "UTC"
+        }
       },
       "metadata": {
         "createdAt": "2026-01-05T09:00:00Z",
         "orchestration": {
-          "attrs": { "next_run_at": "2026-03-03T05:00:00Z" },
+          "attrs": {
+            "next_run_at": "2026-03-03T05:00:00Z"
+          },
           "lastRun": {
             "startedAt": "2026-03-02T05:00:02Z",
             "endedAt": "2026-03-02T05:01:10Z",
@@ -57,14 +96,26 @@
       "events": [
         {
           "correlation": [
-            { "contextAttributeName": "id", "contextAttributeValue": "t-rev" },
-            { "contextAttributeName": "status", "contextAttributeValue": "succeeded" }
+            {
+              "contextAttributeName": "id",
+              "contextAttributeValue": "t-rev"
+            },
+            {
+              "contextAttributeName": "status",
+              "contextAttributeValue": "succeeded"
+            }
           ]
         }
       ],
       "metadata": {
-        "topology": { "isChild": true },
-        "orchestration": { "attrs": { "next_run_at": "Revenue nightly" } }
+        "topology": {
+          "isChild": true
+        },
+        "orchestration": {
+          "attrs": {
+            "next_run_at": "Revenue nightly"
+          }
+        }
       }
     },
     {
@@ -73,16 +124,30 @@
       "resourceId": "app-stk",
       "enabled": true,
       "start": {
-        "schedule": { "recurrence": "RRULE:FREQ=HOURLY;INTERVAL=2;BYMINUTE=15", "timezone": "America/New_York" }
+        "schedule": {
+          "recurrence": "RRULE:FREQ=HOURLY;INTERVAL=2;BYMINUTE=15",
+          "timezone": "America/New_York"
+        }
       },
-      "metadata": { "orchestration": { "attrs": { "next_run_at": "2026-03-02T00:15:00Z" } } }
+      "metadata": {
+        "orchestration": {
+          "attrs": {
+            "next_run_at": "2026-03-02T00:15:00Z"
+          }
+        }
+      }
     },
     {
       "id": "t-rot",
       "name": "Rota Saturday",
       "resourceId": "app-rot",
       "enabled": false,
-      "start": { "schedule": { "recurrence": "RRULE:FREQ=WEEKLY;BYDAY=SA;BYHOUR=9;BYMINUTE=30", "timezone": "UTC" } },
+      "start": {
+        "schedule": {
+          "recurrence": "RRULE:FREQ=WEEKLY;BYDAY=SA;BYHOUR=9;BYMINUTE=30",
+          "timezone": "UTC"
+        }
+      },
       "metadata": {}
     }
   ],
@@ -115,5 +180,360 @@
       "creationTime": "2026-03-01T12:00:00Z",
       "startTime": "2026-03-01T11:59:00Z"
     }
-  ]
+  ],
+  "metadata": {
+    "app-rev": {
+      "tables": [
+        {
+          "name": "Sales",
+          "is_system": false,
+          "is_loose": false,
+          "no_of_rows": 48210
+        },
+        {
+          "name": "Customers",
+          "is_system": false,
+          "is_loose": false,
+          "no_of_rows": 1204
+        },
+        {
+          "name": "Products",
+          "is_system": false,
+          "is_loose": false,
+          "no_of_rows": 310
+        },
+        {
+          "name": "Calendar",
+          "is_system": false,
+          "is_loose": false,
+          "no_of_rows": 1096
+        },
+        {
+          "name": "$$SysTable 1",
+          "is_system": true,
+          "no_of_rows": 0
+        }
+      ],
+      "fields": [
+        {
+          "name": "OrderID",
+          "src_tables": ["Sales"],
+          "is_system": false
+        },
+        {
+          "name": "OrderDate",
+          "src_tables": ["Sales", "Calendar"],
+          "is_system": false
+        },
+        {
+          "name": "CustomerID",
+          "src_tables": ["Sales", "Customers"],
+          "is_system": false
+        },
+        {
+          "name": "ProductID",
+          "src_tables": ["Sales", "Products"],
+          "is_system": false
+        },
+        {
+          "name": "Quantity",
+          "src_tables": ["Sales"],
+          "is_system": false
+        },
+        {
+          "name": "Amount",
+          "src_tables": ["Sales"],
+          "is_system": false
+        },
+        {
+          "name": "Customer",
+          "src_tables": ["Customers"],
+          "is_system": false
+        },
+        {
+          "name": "Country",
+          "src_tables": ["Customers"],
+          "is_system": false
+        },
+        {
+          "name": "Product",
+          "src_tables": ["Products"],
+          "is_system": false
+        },
+        {
+          "name": "Category",
+          "src_tables": ["Products"],
+          "is_system": false
+        },
+        {
+          "name": "Year",
+          "src_tables": ["Calendar"],
+          "is_system": false
+        },
+        {
+          "name": "Month",
+          "src_tables": ["Calendar"],
+          "is_system": false
+        },
+        {
+          "name": "$Field",
+          "src_tables": ["$$SysTable 1"],
+          "is_system": true
+        },
+        {
+          "name": "$Table",
+          "src_tables": ["$$SysTable 1"],
+          "is_system": true
+        },
+        {
+          "name": "$Rows",
+          "src_tables": ["$$SysTable 1"],
+          "is_system": true
+        }
+      ]
+    },
+    "app-mar": {
+      "tables": [
+        {
+          "name": "Sales",
+          "is_system": false,
+          "is_loose": false,
+          "no_of_rows": 9120
+        },
+        {
+          "name": "Budget",
+          "is_system": false,
+          "is_loose": false,
+          "no_of_rows": 288
+        },
+        {
+          "name": "Regions",
+          "is_system": false,
+          "is_loose": false,
+          "no_of_rows": 12
+        },
+        {
+          "name": "$Syn 1 Table",
+          "is_system": false,
+          "is_loose": false,
+          "no_of_rows": 288
+        },
+        {
+          "name": "$$SysTable 1",
+          "is_system": true,
+          "no_of_rows": 0
+        }
+      ],
+      "fields": [
+        {
+          "name": "Region",
+          "src_tables": ["$Syn 1 Table", "Regions"],
+          "is_system": false
+        },
+        {
+          "name": "Month",
+          "src_tables": ["$Syn 1 Table"],
+          "is_system": false
+        },
+        {
+          "name": "$Syn 1",
+          "src_tables": ["Sales", "Budget", "$Syn 1 Table"],
+          "is_system": false
+        },
+        {
+          "name": "Revenue",
+          "src_tables": ["Sales"],
+          "is_system": false
+        },
+        {
+          "name": "Target",
+          "src_tables": ["Budget"],
+          "is_system": false
+        },
+        {
+          "name": "Manager",
+          "src_tables": ["Regions"],
+          "is_system": false
+        },
+        {
+          "name": "$Field",
+          "src_tables": ["$$SysTable 1"],
+          "is_system": true
+        },
+        {
+          "name": "$Table",
+          "src_tables": ["$$SysTable 1"],
+          "is_system": true
+        },
+        {
+          "name": "$Rows",
+          "src_tables": ["$$SysTable 1"],
+          "is_system": true
+        }
+      ]
+    },
+    "app-stk": {
+      "tables": [
+        {
+          "name": "Stock",
+          "is_system": false,
+          "is_loose": false,
+          "no_of_rows": 5400
+        },
+        {
+          "name": "Products",
+          "is_system": false,
+          "is_loose": false,
+          "no_of_rows": 310
+        },
+        {
+          "name": "Warehouses",
+          "is_system": false,
+          "is_loose": false,
+          "no_of_rows": 6
+        },
+        {
+          "name": "Suppliers",
+          "is_system": false,
+          "is_loose": true,
+          "no_of_rows": 41
+        },
+        {
+          "name": "$$SysTable 1",
+          "is_system": true,
+          "no_of_rows": 0
+        }
+      ],
+      "fields": [
+        {
+          "name": "ProductID",
+          "src_tables": ["Stock", "Products"],
+          "is_system": false
+        },
+        {
+          "name": "WarehouseID",
+          "src_tables": ["Stock", "Warehouses"],
+          "is_system": false
+        },
+        {
+          "name": "OnHand",
+          "src_tables": ["Stock"],
+          "is_system": false
+        },
+        {
+          "name": "SupplierID",
+          "src_tables": ["Products", "Suppliers"],
+          "is_system": false
+        },
+        {
+          "name": "Product",
+          "src_tables": ["Products"],
+          "is_system": false
+        },
+        {
+          "name": "Warehouse",
+          "src_tables": ["Warehouses"],
+          "is_system": false
+        },
+        {
+          "name": "Region",
+          "src_tables": ["Warehouses", "Suppliers"],
+          "is_system": false
+        },
+        {
+          "name": "Supplier",
+          "src_tables": ["Suppliers"],
+          "is_system": false
+        },
+        {
+          "name": "$Field",
+          "src_tables": ["$$SysTable 1"],
+          "is_system": true
+        },
+        {
+          "name": "$Table",
+          "src_tables": ["$$SysTable 1"],
+          "is_system": true
+        },
+        {
+          "name": "$Rows",
+          "src_tables": ["$$SysTable 1"],
+          "is_system": true
+        }
+      ]
+    },
+    "app-rot": {
+      "tables": [],
+      "fields": []
+    },
+    "app-orp": {
+      "tables": [
+        {
+          "name": "Shifts",
+          "is_system": false,
+          "is_loose": false,
+          "no_of_rows": 730
+        },
+        {
+          "name": "Staff",
+          "is_system": false,
+          "is_loose": false,
+          "no_of_rows": 24
+        },
+        {
+          "name": "Notes",
+          "is_system": false,
+          "is_loose": false,
+          "no_of_rows": 52
+        },
+        {
+          "name": "$$SysTable 1",
+          "is_system": true,
+          "no_of_rows": 0
+        }
+      ],
+      "fields": [
+        {
+          "name": "StaffID",
+          "src_tables": ["Shifts", "Staff"],
+          "is_system": false
+        },
+        {
+          "name": "Start",
+          "src_tables": ["Shifts"],
+          "is_system": false
+        },
+        {
+          "name": "Name",
+          "src_tables": ["Staff"],
+          "is_system": false
+        },
+        {
+          "name": "Note",
+          "src_tables": ["Notes"],
+          "is_system": false
+        },
+        {
+          "name": "Written",
+          "src_tables": ["Notes"],
+          "is_system": false
+        },
+        {
+          "name": "$Field",
+          "src_tables": ["$$SysTable 1"],
+          "is_system": true
+        },
+        {
+          "name": "$Table",
+          "src_tables": ["$$SysTable 1"],
+          "is_system": true
+        },
+        {
+          "name": "$Rows",
+          "src_tables": ["$$SysTable 1"],
+          "is_system": true
+        }
+      ]
+    }
+  }
 }
