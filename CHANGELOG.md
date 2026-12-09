@@ -2,6 +2,11 @@
 
 Each release is an annotated git tag (`vX.Y.Z`). Until v1.0.0, a minor version can change a tool's options or its `--json` fields; each such change is listed here. From v1.0.0, breaking changes bump the major version.
 
+## v0.3.1 · health demo status file on the real clock
+
+- **Health** `--out` with `QCT_NOW` set (as `make demo` sets it) stamps `status.json` and `detail.json` on the real clock: `last_run` and `written_at` are the time of the read, and `stale_after` keeps the interval the check promised on the fixed clock. Before, the files took the fixed clock, so a menu bar read every demo report as months old and showed it red, `demo-ok` included. The check still judges tasks at `QCT_NOW`, and the terminal report and `--json` are unchanged. Without `QCT_NOW`, nothing changes.
+- README: `written_at` added to the status file's field table; the health demo says how its clock works.
+
 ## v0.3.0 · model check
 
 - **Model check** (`tools/model.mjs`): how an app's tables join. Lists every shared field and flags synthetic keys (tables sharing more than one field), circular references (tables joined two ways, with any table Qlik made loosely coupled) and tables that join nothing. Read-only. One app by ID or name (`--app`, repeatable) or every app in the tenant (`--all`); an app that can't be read is reported and the rest still run.

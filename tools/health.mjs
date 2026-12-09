@@ -3,7 +3,7 @@
 // Did every scheduled task in a tenant run when due and succeed? One line and a status file a menu bar can read. Read-only.
 import { parseArgs } from 'node:util'
 import { loadConfig, tenantOf } from '../src/config.mjs'
-import { check, formatReport, readTenant, writeStatus } from '../src/health.mjs'
+import { check, formatReport, readTenant, restamp, writeStatus } from '../src/health.mjs'
 import { createQlik } from '../src/qlik.mjs'
 
 const USAGE = `Usage: node tools/health.mjs [--tenant <name>] [--config <file>] [--out <dir>] [--json] [--retry <seconds>]
@@ -67,7 +67,8 @@ async function main(argv) {
     return readTenant(createQlik({ context: t.context, bin: config.qlikBin }), { timeZone: t.timeZone })
   }
   const files = await check({ read, clock, retryMs: retry * 1000 })
-  if (values.out) writeStatus(values.out, files)
+  // On a fixed clock (QCT_NOW), the files are still stamped on the real one, or every reader would see them as old.
+  if (values.out) writeStatus(values.out, process.env.QCT_NOW ? restamp(files, Date.now()) : files)
   console.log(
     values.json
       ? JSON.stringify(files.detail, null, 2)
